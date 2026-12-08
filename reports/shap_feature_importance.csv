@@ -1,0 +1,11 @@
+feature,feature_name,mean_abs_shap
+days_since_last_count,Days since last count,0.2635529560283167
+units_sold,Units sold,0.206143387254133
+units_received,Units received,0.19379523920934918
+returns,Returns,0.10532808849371185
+recorded_stock,Recorded stock,0.059011310223030376
+damaged_units,Damaged units,0.022709998055266314
+category_Grocery,Category: Grocery,0.019260817960544095
+category_Electronics,Category: Electronics,0.011940626391928926
+category_Home,Category: Home,0.004840683561395873
+category_Clothing,Category: Clothing,0.002507722130492226
