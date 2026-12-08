@@ -73,18 +73,6 @@ python src/data_processing/evaluate_d3.py . reports/d3_evaluation   # D3 evaluat
 | 10 | `verification_priority.py` | `inventory_priority.csv` |
 | 11 | `evaluate_priority.py` | priority group results |
 | 12 | `shap_analysis.py` | SHAP plots, `inventory_explanations.csv` |
-| D3 | `evaluate_d3.py` (run separately) | `results.json` and figures: confusion matrices, ROC, thresholds, priority |
-
-## Method
-
-- Task: supervised binary classification (`discrepancy`: 0 = no, 1 = yes).
-- Label: 1 when physical stock differs from expected stock (recorded + received + returns − sold − damaged).
-- Features: recorded stock, units sold, units received, returns, damaged units, days since last count, and product category (one-hot encoded). Physical stock is excluded to avoid data leakage.
-- Split: 80/20, stratified, `random_state=42` (train 4,000 / test 1,000, both 41.4% discrepancies).
-- Class imbalance: `class_weight="balanced"` (LR, RF) and `scale_pos_weight` = 1.41 (XGBoost).
-- Metrics: accuracy, precision, recall, specificity, F1, ROC-AUC, Precision@100, Recall@100.
-- Validation: hold-out test set plus 5-fold stratified cross-validation on the training set.
-- Priority: High > 0.60, Medium 0.40–0.60, Low ≤ 0.40.
 
 ## Results (test set, 1,000 records)
 
