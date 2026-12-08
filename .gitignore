@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Secrets
+.env
+
+# Dashboard feedback entered during testing
+data/feedback/
+
+# OS files
+.DS_Store
+Thumbs.db
