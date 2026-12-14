@@ -11,13 +11,35 @@ The system:
 
 1. Generates a synthetic retail inventory dataset (5,000 records).
 2. Checks, cleans and analyzes the data.
-3. Trains and compares five models (Dummy, rule-based, Logistic Regression, Random Forest, XGBoost). **XGBoost gives the best accuracy, recall and F1.**
+3. Trains and compares five models (Dummy, rule-based, Logistic Regression, Random Forest, XGBoost).
 4. Gives every product a discrepancy probability using the selected model, **Logistic Regression**.
 5. Ranks products into High, Medium and Low verification priority.
 6. Explains each prediction with its top three SHAP reasons.
 7. Shows everything in a Streamlit dashboard, including a form to record verification results.
 
 > All data is synthetic. Results have not been validated on real retail data.
+
+## Project status
+
+| Area | Status |
+|---|---|
+| Data generation, quality checks, cleaning, EDA | Done |
+| Feature preparation and stratified split | Done |
+| Models: Dummy, rule-based, Logistic Regression, Random Forest, XGBoost | Done |
+| Verification priority and SHAP explanations | Done |
+| Streamlit dashboard (8 sections) with feedback form | Done, tested end to end |
+| Automated tests (14 pytest checks) | Done, all passing |
+| D3 evaluation: cross-validation, threshold analysis, theoretical ceiling | Done |
+| Final presentation and dashboard demo video | Done |
+
+## Team
+
+| Member | Role | Main contributions |
+|---|---|---|
+| Sahib Singh (Team Leader) | AI/ML Engineer | Random Forest, Logistic Regression and XGBoost training, SHAP explainability, end-to-end testing |
+| Nakul Yadav | Data & Integration | Synthetic dataset, discrepancy labels, risk scoring and priority module, pipeline integration |
+| Vasu Vasu | Feature / Evaluation Engineer | Feature engineering, train/test split, model comparison and evaluation, feedback structure |
+| Om Patel | Data / UI Developer | Data cleaning and EDA, rule-based baseline, Streamlit dashboard, final prototype and demo |
 
 ## Project structure
 
@@ -73,33 +95,48 @@ python src/data_processing/evaluate_d3.py . reports/d3_evaluation   # D3 evaluat
 | 10 | `verification_priority.py` | `inventory_priority.csv` |
 | 11 | `evaluate_priority.py` | priority group results |
 | 12 | `shap_analysis.py` | SHAP plots, `inventory_explanations.csv` |
+| D3 | `evaluate_d3.py` (run separately) | `results.json` and figures: confusion matrices, ROC, thresholds, priority |
+
+## Dashboard sections
+
+1. Inventory Overview
+2. Verification Priority Analysis
+3. Category Analysis
+4. Inventory Records (search and filter)
+5. Top Products to Verify First
+6. Why Is This Product Risky? (top three SHAP reasons)
+7. Record Verification Result (form and verification log)
+8. Model Comparison
+
 
 ## Results (test set, 1,000 records)
-
-Bold = best value among the trained models in each column.
 
 | Model | Accuracy | Precision | Recall | F1 | ROC-AUC | Precision@100 |
 |---|---|---|---|---|---|---|
 | Dummy Classifier | 58.60% | 0.00% | 0.00% | 0.00% | 0.5000 | n/a |
 | Rule-Based Baseline | 60.50% | 54.42% | 28.26% | 37.20% | 0.5910 | 58.00% |
 | Random Forest | 60.30% | 52.17% | 49.28% | 50.68% | 0.6127 | 59.00% |
-| Logistic Regression (selected) | 61.10% | 52.67% | 59.66% | 55.95% | **0.6376** | **65.00%** |
-| ⭐ **XGBoost (best classifier)** | **61.50%** | **53.01%** | **61.59%** | **56.98%** | 0.6360 | 62.00% |
+| **Logistic Regression (selected)** | **61.10%** | **52.67%** | **59.66%** | **55.95%** | **0.6376** | **65.00%** |
+| XGBoost | 61.50% | 53.01% | 61.59% | 56.98% | 0.6360 | 62.00% |
 
-### ⭐ XGBoost: best classification performance
+### Why Logistic Regression was selected
 
-XGBoost is our **strongest classifier**. Among the trained models it has the best accuracy (61.50%), precision (53.01%), recall (61.59%) and F1-score (56.98%):
+Logistic Regression and XGBoost performed almost the same. XGBoost was slightly higher on accuracy, recall and F1 (by 0.4–2 points), and Logistic Regression was slightly better at ranking: the highest ROC-AUC (0.6376 vs 0.6360) and the most real discrepancies among the 100 highest-risk products (65 vs 62). These differences are within normal random variation (the cross-validation F1 varies by ±1.9 points between folds).
 
-- It **finds the most discrepancies**: 255 of 414 (vs 247 for Logistic Regression and 204 for Random Forest).
-- It **misses the fewest**: 159 false negatives (vs 167 and 210).
-- It **does not overfit** like Random Forest, thanks to shallow trees (`max_depth=3`), a low learning rate (0.05) and 80% subsampling. Its ROC-AUC (0.6360) is almost equal to Logistic Regression's (0.6376).
-- It gains **+20 F1 points over the rule-based baseline** (56.98% vs 37.20%) and **+6.3 points over Random Forest**.
+We selected **Logistic Regression** because:
 
-XGBoost confusion matrix: TP 255, FP 226, FN 159, TN 360.
-
-**Why Logistic Regression is still used in the dashboard:** the priority list depends on ranking, and Logistic Regression ranks slightly better at the top (65 vs 62 true discrepancies among the 100 highest-risk products, ROC-AUC 0.6376 vs 0.6360). It is also fully interpretable and very small (1.4 KB). The two models are very close, so XGBoost is the natural choice if the goal is to catch the most discrepancies at the default threshold.
+- The system is used to **rank** products for counting, and Logistic Regression ranks best.
+- It is **easy to explain**: every prediction can be calculated by hand, and its SHAP reasons are exact. This helps staff trust the scores.
+- It is **simple and reliable**: no overfitting (59.0% train vs 61.1% test accuracy) and a model file of only 1.4 KB.
+- Both models are already at the theoretical ceiling of this data, so the extra complexity of XGBoost gives no real benefit here.
 
 Logistic Regression confusion matrix: TP 247, FP 222, FN 167, TN 364.
+
+
+
+### Theoretical ceiling
+
+The data is synthetic, so the true probability behind each label is known. It ranges from only 0.115 to 0.707, which means even a perfect model reaches about **ROC-AUC 0.636 and 61.4% accuracy** on the test set. Logistic Regression (0.638, 61.1%) and XGBoost (0.636, 61.5%) are both already at this ceiling. Better results need richer, more realistic data, not a different algorithm.
 
 ## Limitations
 
@@ -107,8 +144,9 @@ Logistic Regression confusion matrix: TP 247, FP 222, FN 167, TN 364.
 - Performance is limited by randomness in the labels (see the theoretical ceiling above).
 - The Medium priority band holds 57% of products at close to the average rate, so it gives little guidance.
 - The model catches only 21% of discrepancies in products counted within the last 30 days.
-- No hyperparameter tuning yet; Random Forest overfits with default settings.
+- No hyperparameter tuning; Random Forest overfits with default settings.
 - The dashboard is single-user, has no login, and stores feedback in a CSV file.
+
 
 ## Responsible use
 
