@@ -147,6 +147,9 @@ The data is synthetic, so the true probability behind each label is known. It ra
 - No hyperparameter tuning; Random Forest overfits with default settings.
 - The dashboard is single-user, has no login, and stores feedback in a CSV file.
 
+  ## Demo Link
+  https://youtu.be/oaJUazjddtc
+
 
 ## Responsible use
 
